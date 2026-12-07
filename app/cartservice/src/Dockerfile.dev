@@ -1,0 +1,13 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS builder
+WORKDIR /app
+COPY cartservice.csproj ./
+RUN dotnet restore
+COPY . .
+RUN dotnet publish -c release -o publish
+
+#-----------RUNTIME STAGE------------
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+WORKDIR /app
+COPY --from=builder /publish .
+EXPOSE 7070
+ENTRYPOINT ["dotnet","cartservice.dll"]
